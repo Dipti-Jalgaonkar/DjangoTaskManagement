@@ -8,9 +8,24 @@ from rest_framework import status
 from .models import Tasks
 from .serializers import TasksSerializers
 
+#get all the tasks, filter completed true or false tasks
 class getTasksView(APIView):
     def get(self, request):
-        tasks = Tasks.objects.all()
+
+        completed = request.query_params.get('completed')
+
+        if completed is not None:
+            if completed.lower() not in ['true', 'false']:
+                return Response(
+                {"error": "Invalid completed value"},
+                status=status.HTTP_400_BAD_REQUEST
+                )
+
+            tasks = Tasks.objects.filter(completed = completed.lower() == 'true')
+        else :
+            tasks = Tasks.objects.all()
+        
+
         serializer = TasksSerializers(tasks, many=True)
         return Response(
             {
@@ -39,42 +54,66 @@ class createTasksView(APIView):
 
 class taskDetailView(APIView):
 
-    def get_task(self, pk):
-        task = Tasks.objects.get(pk=pk)
-
-        if task is not None:
-            return task
-        else:
+    def get_object(self, pk):
+        try:
+            return Tasks.objects.get(pk=pk)
+        except Tasks.DoesNotExist:
             return None
-        
+
     def get(self, request, pk):
-        task = self.get_task(pk)
-        if task is not None:
-            serializer = TasksSerializers(task)
-            return Response({"data": serializer.data, "message": "Successful"}, status=200)
 
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        task = self.get_object(pk)
 
-    def delete(self, request, pk):
-        task = self.get_task(pk)
-        if task is not None:
-            task.delete()
-            return Response({"message": "Task Deleted"},status=200)
+        if task is None:
+            return Response(
+                {"error": "Task not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
 
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        serializer = TasksSerializers(task)
+
+        return Response(serializer.data)
+
 
     def patch(self, request, pk):
-        task = self.get_task(pk)
 
-        if task is not None:
-            serializer = TasksSerializers(task, request.data, partial = True)
-            if serializer.is_valid():
-                serializer.save()
-                return Response({"message": "Updated"})
-            else:
-                return Response({"message": "Not updated"})
+        task = self.get_object(pk)
 
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        if task is None:
+            return Response(
+                {"error": "Task not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = TasksSerializers(
+            task,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
 
-      
+    def delete(self, request, pk):
+
+        task = self.get_object(pk)
+
+        if task is None:
+            return Response(
+                {"error": "Task not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        task.delete()
+
+        return Response(
+            {"message": "Task deleted successfully"},
+            status=status.HTTP_200_OK
+        )
