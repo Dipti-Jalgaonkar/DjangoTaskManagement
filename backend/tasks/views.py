@@ -117,3 +117,18 @@ class taskDetailView(APIView):
             {"message": "Task deleted successfully"},
             status=status.HTTP_200_OK
         )
+
+
+class taskCountView(APIView):
+    def get(self, request):
+        total_tasks = Tasks.objects.count()
+
+        completed_tasks = Tasks.objects.filter(completed=True).count()
+
+        pending_tasks = Tasks.objects.filter(completed=False).count()
+
+        return Response({
+            "total_tasks" : total_tasks,
+            "completed_tasks" : completed_tasks,
+            "pending_tasks" : pending_tasks
+        })
