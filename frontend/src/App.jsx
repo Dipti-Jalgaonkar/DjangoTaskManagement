@@ -1,15 +1,19 @@
 import { useState } from "react";
-import heroImg from "./assets/hero.png";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "./assets/vite.svg";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import "./App.css";
 import HomePage from "./Pages/HomePage/HomePage";
+import AddTaskForm from "./Components/AddTaskForm/AddTaskForm";
 
 function App() {
     return (
-        <>
-            <HomePage />
-        </>
+        <BrowserRouter>
+            <Routes>
+                <Route path="/" element={<Navigate to="/tasks" replace />} />
+
+                <Route path="/tasks" element={<HomePage />} />
+                <Route path="/createTask" element={<AddTaskForm />} />
+            </Routes>
+        </BrowserRouter>
     );
 }
 

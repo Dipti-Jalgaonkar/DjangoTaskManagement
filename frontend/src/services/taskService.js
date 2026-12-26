@@ -9,3 +9,8 @@ export const getCount = async () => {
     const response = api.get("tasks/taskCount/");
     return response;
 };
+
+export const createTask = (task) => {
+    const response = api.post("tasks/create/", task);
+    return response;
+};

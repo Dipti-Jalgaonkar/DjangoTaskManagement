@@ -3,8 +3,10 @@ import React from "react";
 import { useState, useEffect } from "react";
 import { getCount, getTasks } from "../../services/taskService";
 import TaskDetail from "../../Components/TaskDetail/TaskDetail";
+import { useNavigate } from "react-router-dom";
 
 const HomePage = () => {
+    const navigate = useNavigate();
     const [tasks, setTasks] = useState([]);
     const [count, setCount] = useState({
         total_tasks: 0,
@@ -55,7 +57,12 @@ const HomePage = () => {
             <nav className="navbar">
                 <div className="navbar-title">Taskwell.</div>
                 <div className="navbar-createtask-btn">
-                    <button className="create-btn">+ New task</button>
+                    <button
+                        className="create-btn"
+                        onClick={() => navigate("/createTask")}
+                    >
+                        + New task
+                    </button>
                 </div>
             </nav>
 
