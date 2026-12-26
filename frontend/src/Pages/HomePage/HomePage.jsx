@@ -1,11 +1,16 @@
 import "./HomePage.css";
 import React from "react";
 import { useState, useEffect } from "react";
-import { getTasks } from "../../services/taskService";
+import { getCount, getTasks } from "../../services/taskService";
 import TaskDetail from "../../Components/TaskDetail/TaskDetail";
 
 const HomePage = () => {
     const [tasks, setTasks] = useState([]);
+    const [count, setCount] = useState({
+        total_tasks: 0,
+        completed_tasks: 0,
+        pending_tasks: 0,
+    });
 
     const fetchTasks = async () => {
         try {
@@ -18,10 +23,32 @@ const HomePage = () => {
         }
     };
 
+    const fetchCount = async () => {
+        try {
+            const counts = await getCount();
+            setCount(counts.data);
+            console.log(counts.data, count, "count");
+        } catch (err) {
+            console.log(err);
+        }
+    };
+
     useEffect(() => {
         fetchTasks();
+        fetchCount();
+        console.log(tasks);
         console.log(tasks);
     }, []);
+
+    const taskDetails = [
+        { title: "Total Tasks", count: count.total_tasks, icon: "📋" },
+        {
+            title: "Completed Tasks",
+            count: count.completed_tasks,
+            icon: "✅",
+        },
+        { title: "Pending Tasks", count: count.pending_tasks, icon: "⏳" },
+    ];
 
     return (
         <>
@@ -50,7 +77,9 @@ const HomePage = () => {
                     </div>
 
                     <div className="detail-container">
-                        <TaskDetail />
+                        {taskDetails.map((task) => (
+                            <TaskDetail key={task.title} tasks={task} />
+                        ))}
                     </div>
                 </div>
                 <div className="homepage-task-list"></div>

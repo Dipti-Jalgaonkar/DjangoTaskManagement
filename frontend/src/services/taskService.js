@@ -7,5 +7,5 @@ export const getTasks = async () => {
 
 export const getCount = async () => {
     const response = api.get("tasks/taskCount/");
-    return response.data;
+    return response;
 };
